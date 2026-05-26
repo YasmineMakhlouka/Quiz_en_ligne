@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizYasmine — interactif Quiz in English</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Fraunces:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  /* Couleurs de fond */
+  --bg:          #FAF7F2;
+  --bg-card:     #FFFFFF;
+  --bg-soft:     #F2EDE4;
+  --bg-deep:     #1E1B36;
+
+  /* Couleurs marque */
+  --indigo:      #4F46E5;
+  --indigo-700:  #3730A3;
+  --indigo-50:   #EEF0FF;
+  --coral:       #F97362;
+  --coral-700:   #DC4D3B;
+  --coral-50:    #FFEFEC;
+  --teal:        #0EA5A4;
+  --teal-50:     #E0F6F5;
+  --sun:         #F59E0B;
+  --sun-50:      #FEF3DC;
+  --rose:        #E11D74;
+
+  /* Texte */
+  --text:        #1E1B36;
+  --text-soft:   #4F4B6A;
+  --text-muted:  #8A86A0;
+  --border:      #EAE4D7;
+  --border-soft: #F0EBE0;
+
+  /* Effets */
+  --shadow-sm:   0 1px 2px rgba(30,27,54,.06), 0 1px 3px rgba(30,27,54,.04);
+  --shadow:      0 4px 12px rgba(30,27,54,.06), 0 2px 4px rgba(30,27,54,.04);
+  --shadow-lg:   0 16px 40px rgba(30,27,54,.08), 0 4px 12px rgba(30,27,54,.05);
+  --shadow-coral:0 8px 24px rgba(249,115,98,.28);
+  --shadow-indigo:0 8px 24px rgba(79,70,229,.25);
+
+  --r-sm: 10px;
+  --r:    14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Décors de fond — formes douces */
+body::before {
+  content: '';
+  position: fixed;
+  top: -200px; right: -200px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(249,115,98,.18) 0%, transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -300px; left: -200px;
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(79,70,229,.14) 0%, transparent 65%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ═══════════════════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════════════════ */
+#app {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 20px 80px;
+}
+
+/* HEADER */
+header {
+  width: 100%;
+  max-width: 880px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0 40px;
+  gap: 16px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+.logo-mark {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--indigo) 0%, var(--coral) 100%);
+  border-radius: 12px;
+  display: grid; place-items: center;
+  color: white;
+  font-weight: 800;
+  font-size: 1.1rem;
+  box-shadow: var(--shadow-indigo);
+  position: relative;
+}
+.logo-mark::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid rgba(255,255,255,.35);
+  border-radius: 9px;
+}
+.logo-mark span { position: relative; z-index: 1; font-family: 'Fraunces', serif; }
+.logo .accent { color: var(--coral); }
+
+.header-nav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ═══════════════════════════════════════════════════════
+   ÉCRANS
+═══════════════════════════════════════════════════════ */
+.screen {
+  display: none;
+  width: 100%;
+  max-width: 880px;
+  animation: fadeUp .45s cubic-bezier(.16,1,.3,1);
+}
+.screen.active { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════════════
+   ÉCRAN ACCUEIL
+═══════════════════════════════════════════════════════ */
+.hero {
+  text-align: center;
+  padding: 24px 0 48px;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 8px 16px 8px 10px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-sm);
+}
+.hero-badge .dot {
+  width: 8px; height: 8px;
+  background: var(--teal);
+  border-radius: 50%;
+  position: relative;
+}
+.hero-badge .dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: var(--teal);
+  opacity: .3;
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: .3; }
+  50%      { transform: scale(1.8); opacity: 0; }
+}
+
+.hero h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(2.6rem, 7vw, 4.6rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  margin-bottom: 24px;
+  color: var(--text);
+}
+.hero h1 em {
+  font-style: italic;
+  background: linear-gradient(135deg, var(--coral) 0%, var(--rose) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-sub {
+  max-width: 520px;
+  margin: 0 auto;
+  color: var(--text-soft);
+  font-size: 1.12rem;
+  line-height: 1.65;
+  font-weight: 400;
+}
+
+/* Bandeau « partie en cours » */
+#resume-banner {
+  display: none;
+  background: linear-gradient(135deg, var(--indigo-50) 0%, var(--coral-50) 100%);
+  border: 1px solid rgba(79,70,229,.18);
+  border-radius: var(--r-lg);
+  padding: 20px 24px;
+  margin: 0 auto 28px;
+  max-width: 560px;
+}
+#resume-banner .resume-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--indigo-700);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+#resume-banner .resume-icon {
+  width: 28px; height: 28px;
+  background: var(--indigo);
+  border-radius: 8px;
+  display: grid; place-items: center;
+  color: white;
+  font-size: 0.95rem;
+}
+#resume-banner p {
+  color: var(--text);
+  font-size: 0.98rem;
+  font-weight: 500;
+}
+#resume-banner .resume-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+/* Meilleur score */
+#best-score-section { display: none; margin-bottom: 24px; }
+.best-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(135deg, #FEF3DC 0%, #FFF8E8 100%);
+  border: 1px solid rgba(245,158,11,.25);
+  border-radius: var(--r-lg);
+  padding: 22px 28px;
+}
+.best-medal {
+  width: 56px; height: 56px;
+  background: linear-gradient(135deg, var(--sun) 0%, #FBBF24 100%);
+  border-radius: 16px;
+  display: grid; place-items: center;
+  font-size: 1.6rem;
+  color: white;
+  box-shadow: 0 6px 16px rgba(245,158,11,.35);
+  flex-shrink: 0;
+}
+.best-info .label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #92580B;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.best-info .value {
+  font-family: 'Fraunces', serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.1;
+}
+.best-info .player {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Carte de configuration */
+.config-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 36px;
+  box-shadow: var(--shadow-lg);
+  margin-bottom: 24px;
+}
+.config-card h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
+}
+.config-card .config-sub {
+  color: var(--text-muted);
+  font-size: 0.96rem;
+  margin-bottom: 28px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+@media (max-width: 540px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .config-card { padding: 24px; }
+}
+.form-group label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  letter-spacing: 0.01em;
+}
+.form-group select,
+.form-group input {
+  width: 100%;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  padding: 13px 16px;
+  border-radius: var(--r);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color .18s, box-shadow .18s, background .18s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.form-group select {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'><path d='M1 1.5L6 6.5L11 1.5' stroke='%234F4B6A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 42px;
+}
+.form-group select:focus,
+.form-group input:focus {
+  border-color: var(--indigo);
+  background: white;
+  box-shadow: 0 0 0 4px var(--indigo-50);
+}
+.form-group input::placeholder { color: var(--text-muted); font-weight: 400; }
+
+/* ═══════════════════════════════════════════════════════
+   BOUTONS
+═══════════════════════════════════════════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 26px;
+  border-radius: var(--r);
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  outline: none;
+  transition: transform .12s, box-shadow .2s, background .2s, color .2s, border-color .2s;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--coral);
+  color: white;
+  box-shadow: var(--shadow-coral);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--coral-700);
+  box-shadow: 0 12px 28px rgba(249,115,98,.4);
+  transform: translateY(-1px);
+}
+.btn-indigo {
+  background: var(--indigo);
+  color: white;
+  box-shadow: var(--shadow-indigo);
+}
+.btn-indigo:hover:not(:disabled) {
+  background: var(--indigo-700);
+  transform: translateY(-1px);
+}
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text);
+  border-color: var(--border);
+}
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--indigo);
+  color: var(--indigo);
+  background: var(--indigo-50);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--text-soft);
+  font-weight: 500;
+  font-size: 0.92rem;
+  padding: 10px 16px;
+}
+.btn-ghost:hover { color: var(--text); background: var(--bg-soft); }
+.btn-danger {
+  background: transparent;
+  color: var(--coral-700);
+  border-color: rgba(220,77,59,.25);
+  font-size: 0.88rem;
+  padding: 10px 18px;
+}
+.btn-danger:hover { background: var(--coral-50); border-color: var(--coral); }
+.btn-full { width: 100%; padding: 16px 26px; font-size: 1.05rem; }
+.btn-sm { padding: 10px 18px; font-size: 0.9rem; }
+
+/* ═══════════════════════════════════════════════════════
+   ÉCRAN CHARGEMENT
+═══════════════════════════════════════════════════════ */
+.loading-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  gap: 28px;
+}
+.spinner {
+  width: 64px; height: 64px;
+  border: 4px solid var(--border);
+  border-top-color: var(--coral);
+  border-right-color: var(--indigo);
+  border-radius: 50%;
+  animation: spin 0.9s cubic-bezier(.6,.2,.4,.8) infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+.loading-error {
+  background: var(--coral-50);
+  border: 1px solid rgba(220,77,59,.2);
+  border-radius: var(--r);
+  padding: 22px 26px;
+  text-align: center;
+  max-width: 440px;
+}
+.loading-error p { color: var(--coral-700); font-weight: 500; margin-bottom: 14px; }
+
+/* ═══════════════════════════════════════════════════════
+   ÉCRAN QUIZ
+═══════════════════════════════════════════════════════ */
+
+/* Barre de score live */
+.live-score {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 18px 24px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-sm);
+}
+@media (max-width: 600px) {
+  .live-score { grid-template-columns: repeat(2, 1fr); }
+}
+.score-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.score-item .s-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+.score-item .s-value {
+  font-family: 'Fraunces', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+#live-score-val   { color: var(--indigo); }
+#live-streak-val  { color: var(--sun); }
+#live-correct-val { color: var(--teal); }
+#live-player-val  { color: var(--text); font-size: 1.1rem; }
+
+/* En-tête quiz */
+.quiz-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.quiz-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.q-counter {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--text-soft);
+}
+.q-counter strong {
+  color: var(--text);
+  font-weight: 800;
+  font-family: 'Fraunces', serif;
+  font-size: 1.15rem;
+}
+.category-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 100px;
+  background: var(--indigo-50);
+  color: var(--indigo-700);
+}
+.difficulty-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 100px;
+  letter-spacing: 0.01em;
+}
+.diff-easy   { color: #047857; background: #D1FAE5; }
+.diff-medium { color: #92580B; background: var(--sun-50); }
+.diff-hard   { color: var(--coral-700); background: var(--coral-50); }
+
+/* Timer */
+.timer-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.timer-track {
+  width: 160px;
+  height: 8px;
+  background: var(--bg-soft);
+  border-radius: 100px;
+  overflow: hidden;
+}
+.timer-bar {
+  height: 100%;
+  border-radius: 100px;
+  background: var(--teal);
+  transition: width 0.9s linear, background 0.3s;
+  width: 100%;
+}
+.timer-bar.warn   { background: var(--sun); }
+.timer-bar.danger { background: var(--coral); }
+.timer-num {
+  font-family: 'Fraunces', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--teal);
+  min-width: 28px;
+  transition: color 0.3s;
+}
+.timer-num.warn   { color: var(--sun); }
+.timer-num.danger { color: var(--coral); }
+
+/* Pastilles de progression */
+.progress-steps {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 28px;
+}
+.step-dot {
+  flex: 1;
+  height: 5px;
+  border-radius: 100px;
+  background: var(--border);
+  transition: background 0.3s;
+}
+.step-dot.done    { background: var(--teal); }
+.step-dot.current { background: var(--indigo); box-shadow: 0 0 0 3px var(--indigo-50); }
+.step-dot.wrong   { background: var(--coral); }
+
+/* Carte de question */
+.question-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 36px clamp(24px, 5vw, 44px);
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.question-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--indigo) 0%, var(--coral) 50%, var(--sun) 100%);
+}
+.question-number {
+  display: inline-block;
+  font-family: 'Fraunces', serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--coral);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.question-text {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(1.4rem, 3vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+/* Boutons de réponse */
+.answers-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+@media (max-width: 600px) { .answers-grid { grid-template-columns: 1fr; } }
+
+.answer-btn {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 20px 22px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1.02rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .18s, background .18s, transform .15s, box-shadow .18s;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  line-height: 1.4;
+  box-shadow: var(--shadow-sm);
+}
+.answer-btn:hover:not(:disabled) {
+  border-color: var(--indigo);
+  background: var(--indigo-50);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(79,70,229,.15);
+}
+.answer-btn .key-label {
+  flex-shrink: 0;
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  display: grid;
+  place-items: center;
+  font-family: 'Fraunces', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-soft);
+  transition: background .2s, color .2s, transform .2s;
+}
+.answer-btn:hover:not(:disabled) .key-label {
+  background: var(--indigo);
+  color: white;
+  transform: scale(1.08);
+}
+.answer-btn .key-label::after {
+  content: attr(data-key);
+}
+
+.answer-btn.correct {
+  border-color: var(--teal);
+  background: var(--teal-50);
+  box-shadow: 0 8px 20px rgba(14,165,164,.18);
+}
+.answer-btn.correct .key-label {
+  background: var(--teal);
+  color: white;
+  transform: scale(1);
+}
+.answer-btn.wrong {
+  border-color: var(--coral);
+  background: var(--coral-50);
+}
+.answer-btn.wrong .key-label {
+  background: var(--coral);
+  color: white;
+}
+.answer-btn.reveal-correct {
+  border-color: var(--teal);
+  background: var(--teal-50);
+  opacity: 0.62;
+}
+.answer-btn.reveal-correct .key-label {
+  background: var(--teal);
+  color: white;
+}
+.answer-btn:disabled { cursor: default; }
+.answer-btn:disabled:hover { transform: none; }
+
+/* Feedback */
+#feedback {
+  padding: 16px 22px;
+  border-radius: var(--r);
+  font-weight: 600;
+  text-align: center;
+  display: none;
+  margin-bottom: 18px;
+  animation: slideIn .25s ease;
+  font-size: 1rem;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+#feedback.correct { background: var(--teal-50); border: 1.5px solid var(--teal); color: #047857; }
+#feedback.wrong   { background: var(--coral-50); border: 1.5px solid var(--coral); color: var(--coral-700); }
+
+.quiz-footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* ═══════════════════════════════════════════════════════
+   ÉCRAN RÉSULTATS
+═══════════════════════════════════════════════════════ */
+.results-hero { text-align: center; padding: 24px 0 20px; }
+.result-emoji {
+  display: inline-block;
+  font-size: 4.5rem;
+  margin-bottom: 8px;
+  animation: bounce .6s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes bounce {
+  from { transform: scale(.3); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+.results-hero h2 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+.results-hero .subtitle {
+  color: var(--text-soft);
+  font-size: 1.05rem;
+  margin-bottom: 20px;
+}
+.big-score {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(3.5rem, 12vw, 6rem);
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--indigo) 0%, var(--coral) 60%, var(--sun) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  animation: scoreIn .6s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes scoreIn {
+  from { transform: scale(.5); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+.big-score-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+#new-best-banner {
+  display: none;
+  background: linear-gradient(135deg, var(--sun-50) 0%, #FFF8E8 100%);
+  border: 1.5px solid var(--sun);
+  border-radius: var(--r);
+  padding: 14px 22px;
+  text-align: center;
+  margin: 24px auto;
+  max-width: 360px;
+  color: #92580B;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-size: 0.95rem;
+  animation: gentleGlow 2s ease-in-out infinite;
+}
+@keyframes gentleGlow {
+  0%, 100% { box-shadow: 0 4px 12px rgba(245,158,11,.2); }
+  50%      { box-shadow: 0 8px 24px rgba(245,158,11,.4); }
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 32px 0;
+}
+.stat-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+.stat-box .s-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.stat-box .s-val {
+  font-family: 'Fraunces', serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Récapitulatif */
+.review-section h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 18px;
+  letter-spacing: -0.01em;
+}
+.review-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px 22px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.review-icon {
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  display: grid; place-items: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: white;
+  margin-top: 2px;
+}
+.review-icon.ok { background: var(--teal); }
+.review-icon.ko { background: var(--coral); }
+.review-q { font-size: 1rem; font-weight: 600; margin-bottom: 6px; line-height: 1.45; color: var(--text); }
+.review-a { font-size: 0.92rem; color: var(--text-soft); }
+.review-a .correct-ans { color: #047857; font-weight: 600; }
+.review-a .wrong-ans { color: var(--coral-700); text-decoration: line-through; margin-right: 8px; font-weight: 500; }
+
+.results-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 32px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   ÉCRAN CLASSEMENT
+═══════════════════════════════════════════════════════ */
+.lb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.lb-header h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.lb-header .lb-actions { display: flex; gap: 10px; }
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 24px;
+  border-radius: var(--r);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+  transition: border-color .18s, transform .18s, box-shadow .18s;
+  box-shadow: var(--shadow-sm);
+}
+.lb-row:hover {
+  border-color: var(--indigo);
+  transform: translateX(4px);
+  box-shadow: var(--shadow);
+}
+.lb-rank {
+  font-family: 'Fraunces', serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  min-width: 44px;
+  text-align: center;
+}
+.lb-rank.gold   { color: var(--sun); }
+.lb-rank.silver { color: #94A3B8; }
+.lb-rank.bronze { color: #B45309; }
+.lb-info { flex: 1; min-width: 0; }
+.lb-player {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.lb-meta {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.lb-score-val {
+  font-family: 'Fraunces', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: rgb(44, 26, 217);
+}
+.lb-empty {
+  text-align: center;
+  padding: 70px 20px;
+  color: var(--text-muted);
+}
+.lb-empty .icon { font-size: 3.5rem; margin-bottom: 16px; }
+.lb-empty p { font-size: 1.05rem; line-height: 1.6; }
+
+/* ═══════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════ */
+#toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--bg-deep);
+  color: white;
+  border-radius: var(--r);
+  padding: 14px 24px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  z-index: 999;
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+  opacity: 0;
+  pointer-events: none;
+  max-width: 90vw;
+  box-shadow: var(--shadow-lg);
+}
+#toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+#toast.info    { background: var(--indigo); }
+#toast.success { background: var(--teal); }
+#toast.warning { background: var(--sun); color: var(--text); }
+#toast.error   { background: var(--coral); }
+
+/* Animation shake */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+.shake { animation: shake .4s ease; }
+
+/* Responsive */
+@media (max-width: 540px) {
+  body { font-size: 16px; }
+  #app { padding: 16px 14px 60px; }
+  .config-card { padding: 24px; }
+  .question-card { padding: 28px 22px; }
+  .live-score { padding: 14px 18px; }
+  .score-item .s-value { font-size: 1.3rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <header>
+    <a class="logo" href="#" onclick="goHome(); return false;">
+      <div class="logo-mark"><span>Q.Y</span></div>
+      <span>Quiz<span class="accent" style="color: rgb(249, 98, 163)">Yasmine</span></span>
+    </a>
+    <nav class="header-nav">
+      <button class="btn btn-ghost btn-sm" onclick="showScreen('leaderboard-screen')">
+        🏆 Classification
+      </button>
+    </nav>
+  </header>
+
+  <!-- ═══════ ÉCRAN ACCUEIL ═══════ -->
+  <section id="home-screen" class="screen active">
+
+    <div class="hero">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        <span>Real-Time Questions · Open Trivia DB</span>
+      </div>
+      <h1>Test your general<br><em>knowledge</em>.</h1>
+      <p class="hero-sub">Answer fast, chain together correct answers to rack up bonus streaks, and climb the leaderboard. Every second counts.</p>
+    </div>
+
+    <!-- Bandeau reprise -->
+    <div id="resume-banner">
+      <div class="resume-head">
+        <div class="resume-icon">↻</div>
+        <span>Game in progress detected</span>
+      </div>
+      <p id="resume-info-text"></p>
+      <div class="resume-actions">
+        <button class="btn btn-indigo btn-sm" onclick="resumeSession()">▶ Continue the game</button>
+        <button class="btn btn-danger btn-sm" onclick="clearSession()">🗑 Delete the game</button>
+      </div>
+    </div>
+
+    <!-- Meilleur score -->
+    <div id="best-score-section">
+      <div class="best-card">
+        <div class="best-medal">🏆</div>
+        <div class="best-info">
+          <div class="label">Best score</div>
+          <div class="value" id="best-score-display">—</div>
+          <div class="player" id="best-player-display"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Configuration -->
+    <div class="config-card">
+      <h2>Configure your game</h2>
+      <p class="config-sub">Choose your settings and get started.</p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="player-name">Your pseudo</label>
+          <input type="text" id="player-name" placeholder="Comment t'appeler ?" maxlength="20">
+        </div>
+        <div class="form-group">
+          <label for="amount">Questions number</label>
+          <select id="amount">
+            <option value="5">5 questions — Lightning</option>
+            <option value="10" selected>10 questions — Standard</option>
+            <option value="15">15 questions — long</option>
+            <option value="20">20 questions — marathon</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="category">Category</label>
+          <select id="category">
+            <option value="">All categories</option>
+            <option value="culture">General Knowledge</option>
+            <option value="histoire">History</option>
+            <option value="geo">Geography</option>
+            <option value="sciences">Science &amp; nature</option>
+            <option value="info">Computer Science</option>
+            <option value="cinema">Cinema &amp; TV</option>
+            <option value="sport">Sport</option>
+            <option value="litterature">Literature</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty">
+            <option value="">Mixte (All difficulties)</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Difficult</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" id="start-btn" onclick="startGame()" style="background-color: rgb(255, 92, 142)">
+        Start the game →
+      </button>
+    </div>
+
+  </section>
+
+  <!-- ═══════ ÉCRAN CHARGEMENT ═══════ -->
+  <section id="loading-screen" class="screen">
+    <div class="loading-center">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loading-text">Loading questions…</div>
+      <div id="loading-error" class="loading-error" style="display:none;">
+        <p id="error-msg">Failed to prepare the game.</p>
+        <button class="btn btn-secondary btn-sm" onclick="showScreen('home-screen')">← Back to home page</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════ ÉCRAN QUIZ ═══════ -->
+  <section id="quiz-screen" class="screen">
+
+    <div class="live-score">
+      <div class="score-item">
+        <div class="s-label">Score</div>
+        <div class="s-value" id="live-score-val">0</div>
+      </div>
+      <div class="score-item">
+        <div class="s-label">Streak 🔥</div>
+        <div class="s-value" id="live-streak-val">0</div>
+      </div>
+      <div class="score-item">
+        <div class="s-label">Correct answers</div>
+        <div class="s-value" id="live-correct-val">0</div>
+      </div>
+      <div class="score-item">
+        <div class="s-label">Play</div>
+        <div class="s-value" id="live-player-val">—</div>
+      </div>
+    </div>
+
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <div class="q-counter">Question <strong id="q-num">1</strong> on <strong id="q-total">10</strong></div>
+        <span class="category-badge" id="q-category">—</span>
+        <span class="difficulty-badge" id="q-difficulty">—</span>
+      </div>
+      <div class="timer-wrap">
+        <div class="timer-track"><div class="timer-bar" id="timer-bar"></div></div>
+        <div class="timer-num" id="timer-num">30</div>
+      </div>
+    </div>
+
+    <div class="progress-steps" id="progress-steps"></div>
+
+    <div class="question-card">
+      <div class="question-number" id="question-number">Question 1</div>
+      <div class="question-text" id="question-text">Loading...</div>
+    </div>
+
+    <div id="feedback"></div>
+
+    <div class="answers-grid" id="answers-grid"></div>
+
+    <div class="quiz-footer">
+      <button class="btn btn-ghost btn-sm" onclick="abandonGame()">⛔ Quit</button>
+      <button class="btn btn-indigo" id="next-btn" onclick="nextQuestion()" disabled>
+        Next Question →
+      </button>
+    </div>
+
+  </section>
+
+  <!-- ═══════ ÉCRAN RÉSULTATS ═══════ -->
+  <section id="results-screen" class="screen">
+    <div class="results-hero">
+      <span class="result-emoji" id="result-emoji">🎯</span>
+      <h2 id="result-title">Good Job !</h2>
+      <div class="subtitle" id="result-subtitle"></div>
+      <div class="big-score" id="big-score">0</div>
+      <div class="big-score-label">points</div>
+    </div>
+
+    <div id="new-best-banner">🏆 New personal record !</div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="s-label">Correct Answers</div>
+        <div class="s-val" style="color: var(--teal);" id="stat-correct">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="s-label">Errors</div>
+        <div class="s-val" style="color: var(--coral);" id="stat-wrong">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="s-label">Details</div>
+        <div class="s-val" style="color: var(--indigo);" id="stat-accuracy">0%</div>
+      </div>
+      <div class="stat-box">
+        <div class="s-label">Best streak</div>
+        <div class="s-val" style="color: var(--sun);" id="stat-streak">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="s-label">Total time</div>
+        <div class="s-val" style="color: var(--text);" id="stat-time">0s</div>
+      </div>
+    </div>
+
+    <div class="review-section">
+      <h3>📋 Questions Summary</h3>
+      <div id="review-list"></div>
+    </div>
+
+    <div class="results-actions">
+      <button class="btn btn-secondary" onclick="showScreen('leaderboard-screen')">🏆 View Leaderboard</button>
+      <button class="btn btn-primary" onclick="goHome()">↻ New game</button>
+    </div>
+  </section>
+
+  <!-- ═══════ ÉCRAN CLASSEMENT ═══════ -->
+  <section id="leaderboard-screen" class="screen">
+    <div class="lb-header">
+      <h2>🏆 Classification</h2>
+      <div class="lb-actions">
+        <button class="btn btn-danger" onclick="clearLeaderboard()" style="color: rgb(255, 81, 59)">Clear</button>
+        <button class="btn btn-ghost btn-sm" onclick="goHome()">← Home</button>
+      </div>
+    </div>
+    <div id="leaderboard-list"></div>
+  </section>
+
+</div>
+
+<div id="toast"></div>
+
+<script src="quiz-app.js"></script>
+</body>
+</html>
